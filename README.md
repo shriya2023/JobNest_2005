@@ -134,3 +134,11 @@ The following workflows were tested:
 Sneha Shaw
 
 B.Tech – Computer Science and Technology
+
+
+
+## Screenshots
+
+### CareerTrack Dashboard
+
+![CareerTrack Dashboard](screenshots/dashboard.png)

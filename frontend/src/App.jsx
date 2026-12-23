@@ -4,36 +4,48 @@ import "./App.css";
 
 const API = "http://localhost:5000/api/applications";
 
+const EMPTY_FORM = {
+  company: "",
+  position: "",
+  location: "",
+  status: "Applied",
+  jobLink: "",
+  notes: ""
+};
+
 function App() {
   const [applications, setApplications] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-
-  const [form, setForm] = useState({
-    company: "",
-    position: "",
-    location: "",
-    status: "Applied",
-    jobLink: "",
-    notes: ""
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [loading, setLoading] = useState(true);
 
   const loadApplications = async () => {
     try {
       const response = await fetch(API);
-      if (!response.ok) throw new Error("Failed to load");
+      if (!response.ok) throw new Error("Failed to load applications");
+
       const data = await response.json();
       setApplications(data);
     } catch (error) {
       console.error(error);
+      alert("Unable to connect to server. Please check backend.");
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     loadApplications();
   }, []);
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setForm({ ...EMPTY_FORM });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,30 +56,22 @@ function App() {
 
       const response = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify(form)
       });
 
-      if (!response.ok) throw new Error("Could not save application");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Could not save application");
+      }
 
       await loadApplications();
       closeForm();
     } catch (error) {
       alert(error.message);
     }
-  };
-
-  const closeForm = () => {
-    setShowForm(false);
-    setEditingId(null);
-    setForm({
-      company: "",
-      position: "",
-      location: "",
-      status: "Applied",
-      jobLink: "",
-      notes: ""
-    });
   };
 
   const editApplication = (app) => {
@@ -79,45 +83,70 @@ function App() {
       jobLink: app.jobLink || "",
       notes: app.notes || ""
     });
+
     setEditingId(app._id);
     setShowForm(true);
   };
 
   const deleteApplication = async (id) => {
-    if (!window.confirm("Delete this application?")) return;
+    if (!window.confirm("Are you sure you want to delete this application?")) {
+      return;
+    }
 
     try {
       const response = await fetch(`${API}/${id}`, {
         method: "DELETE"
       });
+
       if (!response.ok) throw new Error("Delete failed");
-      loadApplications();
+
+      await loadApplications();
     } catch (error) {
       alert(error.message);
     }
   };
 
-  const filtered = applications.filter((app) => {
-    const matchesSearch =
-      app.company.toLowerCase().includes(search.toLowerCase()) ||
-      app.position.toLowerCase().includes(search.toLowerCase());
+  const count = (status) =>
+    applications.filter((app) => app.status === status).length;
 
-    const matchesStatus = filter === "All" || app.status === filter;
+  const filtered = applications.filter((app) => {
+    const company = (app.company || "").toLowerCase();
+    const position = (app.position || "").toLowerCase();
+    const searchText = search.toLowerCase();
+
+    const matchesSearch =
+      company.includes(searchText) || position.includes(searchText);
+
+    const matchesStatus =
+      filter === "All" || app.status === filter;
+
     return matchesSearch && matchesStatus;
   });
 
-  const count = (status) =>
-    applications.filter((app) => app.status === status).length;
+  const stats = [
+    ["Total Applications", applications.length, "▤"],
+    ["Applied", count("Applied"), "◷"],
+    ["Interviews", count("Interview"), "◉"],
+    ["Selected", count("Selected"), "✓"],
+    ["Rejected", count("Rejected"), "✕"]
+  ];
 
   return (
     <div className="app">
       <aside className="sidebar">
-        <h2 className="brand">Career<span>Track.</span></h2>
+        <h2 className="brand">
+          Career<span>Track.</span>
+        </h2>
+
         <p className="side-label">MENU</p>
+
         <div className="nav-active">▦ &nbsp; Dashboard</div>
         <div className="nav-item">▤ &nbsp; Applications</div>
         <div className="nav-item">⚙ &nbsp; Settings</div>
-        <div className="sidebar-bottom">Your career journey starts here.</div>
+
+        <div className="sidebar-bottom">
+          Your career journey starts here.
+        </div>
       </aside>
 
       <main className="main">
@@ -126,7 +155,11 @@ function App() {
             <h1>Dashboard</h1>
             <p>Track your job search journey in one place.</p>
           </div>
-          <button className="add-btn" onClick={() => setShowForm(true)}>
+
+          <button
+            className="add-btn"
+            onClick={() => setShowForm(true)}
+          >
             + Add Application
           </button>
         </header>
@@ -135,18 +168,16 @@ function App() {
           <div>
             <p>YOUR CAREER, ORGANIZED</p>
             <h2>Keep moving forward!</h2>
-            <span>Every application is one step closer to your dream job.</span>
+            <span>
+              Every application is one step closer to your dream job.
+            </span>
           </div>
+
           <div className="welcome-icon">✦</div>
         </section>
 
         <section className="stats">
-          {[
-            ["Total Applications", applications.length, "▤"],
-            ["Applied", count("Applied"), "◷"],
-            ["Interviews", count("Interview"), "◉"],
-            ["Selected", count("Selected"), "✓"]
-          ].map(([label, value, icon]) => (
+          {stats.map(([label, value, icon]) => (
             <div className="stat-card" key={label}>
               <div className="stat-icon">{icon}</div>
               <p>{label}</p>
@@ -165,23 +196,40 @@ function App() {
 
           <div className="toolbar">
             <input
+              type="text"
               placeholder="Search company or position..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              {["All", "Applied", "Interview", "Selected", "Rejected"].map(s =>
-                <option key={s}>{s}</option>
+
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              {["All", "Applied", "Interview", "Selected", "Rejected"].map(
+                (status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                )
               )}
             </select>
           </div>
 
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="empty">
+              <h3>Loading applications...</h3>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="empty">
               <div>📁</div>
               <h3>No applications found</h3>
               <p>Add your first job application to get started.</p>
-              <button className="add-btn" onClick={() => setShowForm(true)}>
+
+              <button
+                className="add-btn"
+                onClick={() => setShowForm(true)}
+              >
                 + Add Application
               </button>
             </div>
@@ -197,16 +245,39 @@ function App() {
                     <th>ACTIONS</th>
                   </tr>
                 </thead>
+
                 <tbody>
-                  {filtered.map(app => (
+                  {filtered.map((app) => (
                     <tr key={app._id}>
-                      <td><strong>{app.company}</strong></td>
+                      <td>
+                        <strong>{app.company}</strong>
+                      </td>
+
                       <td>{app.position}</td>
                       <td>{app.location || "—"}</td>
-                      <td><span className={`status ${app.status.toLowerCase()}`}>{app.status}</span></td>
+
                       <td>
-                        <button className="action" onClick={() => editApplication(app)}>Edit</button>
-                        <button className="action delete" onClick={() => deleteApplication(app._id)}>Delete</button>
+                        <span
+                          className={`status ${(app.status || "Applied").toLowerCase()}`}
+                        >
+                          {app.status}
+                        </span>
+                      </td>
+
+                      <td>
+                        <button
+                          className="action"
+                          onClick={() => editApplication(app)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          className="action delete"
+                          onClick={() => deleteApplication(app._id)}
+                        >
+                          Delete
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -221,33 +292,89 @@ function App() {
         <div className="modal-overlay">
           <form className="modal" onSubmit={handleSubmit}>
             <div className="modal-heading">
-              <h2>{editingId ? "Edit Application" : "Add Application"}</h2>
-              <button type="button" onClick={closeForm}>✕</button>
+              <h2>
+                {editingId ? "Edit Application" : "Add Application"}
+              </h2>
+
+              <button type="button" onClick={closeForm}>
+                ✕
+              </button>
             </div>
 
             <label>Company Name *</label>
-            <input required value={form.company} onChange={e => setForm({...form, company:e.target.value})} />
+            <input
+              type="text"
+              required
+              value={form.company}
+              onChange={(e) =>
+                setForm({ ...form, company: e.target.value })
+              }
+            />
 
             <label>Job Position *</label>
-            <input required value={form.position} onChange={e => setForm({...form, position:e.target.value})} />
+            <input
+              type="text"
+              required
+              value={form.position}
+              onChange={(e) =>
+                setForm({ ...form, position: e.target.value })
+              }
+            />
 
             <label>Location</label>
-            <input value={form.location} onChange={e => setForm({...form, location:e.target.value})} />
+            <input
+              type="text"
+              value={form.location}
+              onChange={(e) =>
+                setForm({ ...form, location: e.target.value })
+              }
+            />
 
             <label>Status</label>
-            <select value={form.status} onChange={e => setForm({...form, status:e.target.value})}>
-              {["Applied", "Interview", "Selected", "Rejected"].map(s => <option key={s}>{s}</option>)}
+            <select
+              value={form.status}
+              onChange={(e) =>
+                setForm({ ...form, status: e.target.value })
+              }
+            >
+              {["Applied", "Interview", "Selected", "Rejected"].map(
+                (status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                )
+              )}
             </select>
 
             <label>Job Link</label>
-            <input type="url" value={form.jobLink} onChange={e => setForm({...form, jobLink:e.target.value})} />
+            <input
+              type="url"
+              value={form.jobLink}
+              onChange={(e) =>
+                setForm({ ...form, jobLink: e.target.value })
+              }
+            />
 
             <label>Notes</label>
-            <textarea value={form.notes} onChange={e => setForm({...form, notes:e.target.value})} />
+            <textarea
+              value={form.notes}
+              onChange={(e) =>
+                setForm({ ...form, notes: e.target.value })
+              }
+            />
 
             <div className="modal-actions">
-              <button type="button" className="cancel-btn" onClick={closeForm}>Cancel</button>
-              <button type="submit" className="add-btn">Save Application</button>
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={closeForm}
+              >
+                Cancel
+              </button>
+
+              <button type="submit" className="add-btn">
+                Save Application
+              </button>
             </div>
           </form>
         </div>
