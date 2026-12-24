@@ -24,7 +24,10 @@ import {
   CircleHelp,
   Target,
   TrendingUp,
-  LifeBuoy
+  LifeBuoy,
+  LogOut,
+  Bell,
+  ChevronRight
 } from "lucide-react";
 
 import "./App.css";
@@ -64,7 +67,6 @@ function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
 
-  // FETCH APPLICATIONS
   useEffect(() => {
     let ignore = false;
 
@@ -74,7 +76,6 @@ function App() {
 
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
-
           throw new Error(
             errorData.error?.message ||
             errorData.message ||
@@ -97,9 +98,7 @@ function App() {
           );
         }
       } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+        if (!ignore) setLoading(false);
       }
     };
 
@@ -110,33 +109,27 @@ function App() {
     };
   }, [refreshKey]);
 
-  // REFRESH APPLICATIONS
   const refreshApplications = () => {
     setLoading(true);
     setLoadError("");
     setRefreshKey((key) => key + 1);
   };
 
-  // OPEN ADD FORM
   const openAddForm = () => {
     setEditingId(null);
     setForm({ ...EMPTY_FORM });
     setShowForm(true);
   };
 
-  // CLOSE FORM
   const closeForm = () => {
     if (isSaving) return;
-
     setShowForm(false);
     setEditingId(null);
     setForm({ ...EMPTY_FORM });
   };
 
-  // ADD / UPDATE APPLICATION
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (isSaving) return;
 
     setIsSaving(true);
@@ -147,15 +140,12 @@ function App() {
 
       const response = await fetch(url, {
         method,
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form)
       });
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-
         throw new Error(
           errorData.error?.message ||
           errorData.message ||
@@ -176,7 +166,6 @@ function App() {
     }
   };
 
-  // EDIT APPLICATION
   const editApplication = (app) => {
     setForm({
       company: app.company || "",
@@ -191,68 +180,59 @@ function App() {
     setShowForm(true);
   };
 
-  // DELETE APPLICATION
   const deleteApplication = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this application?"
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm("Are you sure you want to delete this application?")) {
+      return;
+    }
 
     try {
       const response = await fetch(`${API}/${id}`, {
         method: "DELETE"
       });
 
-      if (!response.ok) {
-        throw new Error("Delete failed");
-      }
-
+      if (!response.ok) throw new Error("Delete failed");
       refreshApplications();
     } catch (error) {
       alert(error.message);
     }
   };
 
-  // STATUS COUNTS
   const count = (status) =>
     applications.filter((app) => app.status === status).length;
 
-  // DASHBOARD STATISTICS
   const stats = [
     {
       label: "Total Applications",
       value: applications.length,
-      icon: <BriefcaseBusiness size={22} />,
+      icon: BriefcaseBusiness,
       type: "total"
     },
     {
       label: "Applied",
       value: count("Applied"),
-      icon: <Clock3 size={22} />,
+      icon: Clock3,
       type: "applied"
     },
     {
       label: "Interviews",
       value: count("Interview"),
-      icon: <Users size={22} />,
+      icon: Users,
       type: "interview"
     },
     {
       label: "Selected",
       value: count("Selected"),
-      icon: <Trophy size={22} />,
+      icon: Trophy,
       type: "selected"
     },
     {
       label: "Rejected",
       value: count("Rejected"),
-      icon: <XCircle size={22} />,
+      icon: XCircle,
       type: "rejected"
     }
   ];
 
-  // SEARCH AND FILTER
   const searchText = search.trim().toLowerCase();
 
   const filtered = applications.filter((app) => {
@@ -271,12 +251,9 @@ function App() {
     return matchesSearch && matchesStatus;
   });
 
-  // COMPANY INSIGHTS
   const companyMap = applications.reduce((result, app) => {
     const name = (app.company || "Unknown").trim();
-
     result[name] = (result[name] || 0) + 1;
-
     return result;
   }, {});
 
@@ -287,29 +264,25 @@ function App() {
   const uniqueCompanies = companyEntries.length;
 
   const selectionRate = applications.length
-    ? Math.round(
-        (count("Selected") / applications.length) * 100
-      )
+    ? Math.round((count("Selected") / applications.length) * 100)
     : 0;
 
-  // PAGE DESCRIPTIONS
   const pageDescriptions = {
-    Dashboard: "Welcome back! Here's your job search overview.",
-    Applications: "Manage and monitor all your job applications.",
-    Analytics: "Understand your job search progress with insights.",
-    "Company Insights": "Explore the companies in your job search.",
+    Dashboard: "Here's what's happening with your job search.",
+    Applications: "All your opportunities, organized in one place.",
+    Analytics: "A closer look at your career progress.",
+    "Company Insights": "Explore the companies on your radar.",
     Settings: "Manage your CareerTrack workspace.",
-    "Help Desk": "Find answers and get help using CareerTrack."
+    "Help Desk": "We're here to help you stay on track."
   };
 
-  // APPLICATION TABLE
   const renderApplications = () => (
     <section className="applications">
       <div className="section-heading">
         <div>
           <div className="page-eyebrow">YOUR JOB SEARCH</div>
           <h2>My Applications</h2>
-          <p>Manage and monitor all your job applications.</p>
+          <p>Keep every opportunity within reach.</p>
         </div>
 
         <div className="application-count">
@@ -319,8 +292,7 @@ function App() {
 
       <div className="toolbar">
         <div className="search-box">
-          <Search size={19} />
-
+          <Search size={18} />
           <input
             type="text"
             placeholder="Search company, position or location..."
@@ -344,13 +316,10 @@ function App() {
           type="button"
           className="refresh-btn"
           onClick={refreshApplications}
-          title="Refresh applications"
           disabled={loading}
+          title="Refresh applications"
         >
-          <RefreshCw
-            size={17}
-            className={loading ? "spin" : ""}
-          />
+          <RefreshCw size={17} className={loading ? "spin" : ""} />
         </button>
       </div>
 
@@ -365,36 +334,24 @@ function App() {
           <XCircle className="empty-icon" size={36} />
           <h3>Unable to load applications</h3>
           <p>{loadError}</p>
-
-          <button
-            type="button"
-            className="add-btn"
-            onClick={refreshApplications}
-          >
-            <RefreshCw size={17} />
-            Try Again
+          <button className="add-btn" onClick={refreshApplications}>
+            <RefreshCw size={17} /> Try Again
           </button>
         </div>
       ) : applications.length === 0 ? (
         <div className="empty">
           <FolderOpen className="empty-icon" size={42} />
-          <h3>No applications yet</h3>
-          <p>Add your first job application to get started.</p>
-
-          <button
-            type="button"
-            className="add-btn"
-            onClick={openAddForm}
-          >
-            <Plus size={18} />
-            Add Application
+          <h3>Your journey starts here</h3>
+          <p>Add your first job application and start tracking your progress.</p>
+          <button className="add-btn" onClick={openAddForm}>
+            <Plus size={18} /> Add Application
           </button>
         </div>
       ) : filtered.length === 0 ? (
         <div className="empty">
           <Search className="empty-icon" size={38} />
-          <h3>No matching applications found</h3>
-          <p>Try changing your search or status filter.</p>
+          <h3>No matching applications</h3>
+          <p>Try another search term or change the status filter.</p>
         </div>
       ) : (
         <div className="table-wrap">
@@ -415,11 +372,8 @@ function App() {
                   <td>
                     <div className="company-cell">
                       <div className="company-avatar">
-                        {(app.company || "?")
-                          .charAt(0)
-                          .toUpperCase()}
+                        {(app.company || "?").charAt(0).toUpperCase()}
                       </div>
-
                       <strong>{app.company}</strong>
                     </div>
                   </td>
@@ -434,9 +388,7 @@ function App() {
                   </td>
 
                   <td>
-                    <span
-                      className={`status ${(app.status || "Applied").toLowerCase()}`}
-                    >
+                    <span className={`status ${(app.status || "Applied").toLowerCase()}`}>
                       {app.status || "Applied"}
                     </span>
                   </td>
@@ -444,23 +396,19 @@ function App() {
                   <td>
                     <div className="table-actions">
                       <button
-                        type="button"
                         className="action"
                         onClick={() => editApplication(app)}
                         title="Edit application"
                       >
-                        <Pencil size={15} />
-                        Edit
+                        <Pencil size={15} /> Edit
                       </button>
 
                       <button
-                        type="button"
                         className="action delete"
                         onClick={() => deleteApplication(app._id)}
                         title="Delete application"
                       >
-                        <Trash2 size={15} />
-                        Delete
+                        <Trash2 size={15} /> Delete
                       </button>
 
                       {app.jobLink && (
@@ -485,56 +433,66 @@ function App() {
     </section>
   );
 
-  // DASHBOARD PAGE
   const renderDashboard = () => (
     <>
       <section className="welcome">
         <div className="welcome-content">
           <p className="welcome-label">
-            <Sparkles size={14} />
-            YOUR CAREER, ORGANIZED
+            <Sparkles size={14} /> YOUR NEXT CHAPTER STARTS HERE
           </p>
-
-          <h2>Keep moving forward!</h2>
-
+          <h2>Big goals. Small steps. Great opportunities.</h2>
           <span>
-            Every application is one step closer to your dream job.
+            Keep showing up for your future. Every application counts.
           </span>
+          <button className="welcome-cta" onClick={openAddForm}>
+            Track a new opportunity <ArrowUpRight size={17} />
+          </button>
         </div>
 
         <div className="welcome-icon">
-          <Sparkles size={58} />
+          <Target size={64} />
         </div>
-
         <div className="welcome-decoration"></div>
       </section>
 
       <section className="stats-section">
         <div className="section-title">
           <div>
-            <h2>Application Overview</h2>
-            <p>Track your progress at a glance.</p>
+            <h2>Your progress</h2>
+            <p>A quick snapshot of your job search.</p>
           </div>
         </div>
 
         <div className="stats">
-          {stats.map((stat) => (
-            <div
-              className={`stat-card stat-${stat.type}`}
-              key={stat.label}
-            >
-              <div className="stat-top">
-                <div className="stat-icon">{stat.icon}</div>
-                <ArrowUpRight
-                  className="stat-arrow"
-                  size={18}
-                />
-              </div>
+          {stats.map((stat) => {
+            const Icon = stat.icon;
 
-              <p>{stat.label}</p>
-              <h2>{stat.value}</h2>
-            </div>
-          ))}
+            return (
+              <div className={`stat-card stat-${stat.type}`} key={stat.label}>
+                <div className="stat-top">
+                  <div className="stat-icon">
+                    <Icon size={21} />
+                  </div>
+                  <ArrowUpRight className="stat-arrow" size={18} />
+                </div>
+                <p>{stat.label}</p>
+                <h2>{stat.value}</h2>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="dashboard-tip">
+        <div className="tip-icon">
+          <Sparkles size={21} />
+        </div>
+        <div>
+          <strong>Keep your momentum going!</strong>
+          <p>
+            You have tracked {applications.length} opportunities so far.
+            Keep updating your application statuses.
+          </p>
         </div>
       </section>
 
@@ -542,52 +500,39 @@ function App() {
     </>
   );
 
-  // ANALYTICS PAGE
   const renderAnalytics = () => (
     <section className="analytics-page">
       <div className="section-title">
         <div>
-          <h2>Job Search Analytics</h2>
-          <p>A clear overview of your application progress.</p>
+          <h2>Your job search performance</h2>
+          <p>Understand where you stand and how you're progressing.</p>
         </div>
       </div>
 
       <div className="insight-grid">
         <div className="insight-card">
-          <div className="insight-icon purple">
-            <Target size={23} />
-          </div>
-
+          <div className="insight-icon purple"><Target size={23} /></div>
           <p>Total Applications</p>
           <h2>{applications.length}</h2>
           <span>All recorded applications</span>
         </div>
 
         <div className="insight-card">
-          <div className="insight-icon blue">
-            <Users size={23} />
-          </div>
-
+          <div className="insight-icon blue"><Users size={23} /></div>
           <p>Interview Invitations</p>
           <h2>{count("Interview")}</h2>
           <span>Applications at interview stage</span>
         </div>
 
         <div className="insight-card">
-          <div className="insight-icon green">
-            <TrendingUp size={23} />
-          </div>
-
+          <div className="insight-icon green"><TrendingUp size={23} /></div>
           <p>Selection Rate</p>
           <h2>{selectionRate}%</h2>
           <span>Selected out of total applications</span>
         </div>
 
         <div className="insight-card">
-          <div className="insight-icon orange">
-            <Building2 size={23} />
-          </div>
-
+          <div className="insight-icon orange"><Building2 size={23} /></div>
           <p>Companies Applied To</p>
           <h2>{uniqueCompanies}</h2>
           <span>Unique company names</span>
@@ -595,27 +540,21 @@ function App() {
       </div>
 
       <div className="analytics-panel">
-        <h2>Status Breakdown</h2>
-        <p>Distribution of your job applications.</p>
+        <h2>Application status breakdown</h2>
+        <p>See how your opportunities are distributed.</p>
 
         {STATUSES.map((status) => {
           const value = count(status);
-
           const percentage = applications.length
-            ? Math.round(
-                (value / applications.length) * 100
-              )
+            ? Math.round((value / applications.length) * 100)
             : 0;
 
           return (
             <div className="progress-item" key={status}>
               <div className="progress-label">
                 <span>{status}</span>
-                <strong>
-                  {value} ({percentage}%)
-                </strong>
+                <strong>{value} ({percentage}%)</strong>
               </div>
-
               <div className="progress-track">
                 <div
                   className={`progress-fill progress-${status.toLowerCase()}`}
@@ -629,21 +568,15 @@ function App() {
     </section>
   );
 
-  // COMPANY INSIGHTS PAGE
   const renderCompanyInsights = () => (
     <section className="applications">
       <div className="section-heading">
         <div>
           <div className="page-eyebrow">YOUR NETWORK</div>
           <h2>Company Insights</h2>
-          <p>
-            See how many applications you have sent to each company.
-          </p>
+          <p>See where your applications are going.</p>
         </div>
-
-        <div className="application-count">
-          {uniqueCompanies} Companies
-        </div>
+        <div className="application-count">{uniqueCompanies} Companies</div>
       </div>
 
       {loading ? (
@@ -656,12 +589,7 @@ function App() {
           <XCircle className="empty-icon" size={36} />
           <h3>Unable to load company insights</h3>
           <p>{loadError}</p>
-
-          <button
-            type="button"
-            className="add-btn"
-            onClick={refreshApplications}
-          >
+          <button className="add-btn" onClick={refreshApplications}>
             Try Again
           </button>
         </div>
@@ -670,14 +598,8 @@ function App() {
           <Building2 className="empty-icon" size={42} />
           <h3>No company data yet</h3>
           <p>Add applications to see your company insights.</p>
-
-          <button
-            type="button"
-            className="add-btn"
-            onClick={openAddForm}
-          >
-            <Plus size={18} />
-            Add Application
+          <button className="add-btn" onClick={openAddForm}>
+            <Plus size={18} /> Add Application
           </button>
         </div>
       ) : (
@@ -688,10 +610,8 @@ function App() {
                 <div className="company-avatar">
                   {company.charAt(0).toUpperCase()}
                 </div>
-
                 <strong>{company}</strong>
               </div>
-
               <span>
                 {total} {total === 1 ? "application" : "applications"}
               </span>
@@ -702,22 +622,19 @@ function App() {
     </section>
   );
 
-  // SETTINGS PAGE
   const renderSettings = () => (
     <section className="applications settings-panel">
       <div className="page-eyebrow">PREFERENCES</div>
-
-      <h2>Settings</h2>
-      <p>CareerTrack workspace information.</p>
+      <h2>Workspace settings</h2>
+      <p>Manage your CareerTrack workspace.</p>
 
       <div className="settings-item">
         <div className="settings-item-icon">
           <BriefcaseBusiness size={21} />
         </div>
-
         <div>
           <strong>Application Tracker</strong>
-          <p>Manage your job applications in one place.</p>
+          <p>Manage all your job applications in one place.</p>
         </div>
       </div>
 
@@ -725,14 +642,11 @@ function App() {
         <div className="settings-item-icon">
           <RefreshCw size={21} />
         </div>
-
         <div>
           <strong>Refresh Application Data</strong>
           <p>Fetch the latest records from your database.</p>
         </div>
-
         <button
-          type="button"
           className="refresh-btn"
           onClick={refreshApplications}
           disabled={loading}
@@ -745,59 +659,40 @@ function App() {
         <div className="settings-item-icon">
           <CircleHelp size={21} />
         </div>
-
         <div>
           <strong>About CareerTrack</strong>
-          <p>
-            A workspace to organize your job search journey.
-          </p>
+          <p>Your personal workspace for organizing your career journey.</p>
         </div>
       </div>
     </section>
   );
 
-  // HELP DESK PAGE
   const renderHelpDesk = () => (
     <section className="applications helpdesk-panel">
       <div className="page-eyebrow">SUPPORT CENTER</div>
-
       <h2>How can we help you?</h2>
-
-      <p>
-        Find answers to common questions about using CareerTrack.
-      </p>
+      <p>Everything you need to make the most of CareerTrack.</p>
 
       <div className="helpdesk-grid">
         <div className="help-card">
           <LifeBuoy size={25} />
           <h3>Getting Started</h3>
-          <p>
-            Add your first job application using the Add Application button.
-          </p>
+          <p>Add your first job application and start tracking your journey.</p>
         </div>
-
         <div className="help-card">
           <BriefcaseBusiness size={25} />
           <h3>Manage Applications</h3>
-          <p>
-            View, edit, search, filter and delete your saved applications.
-          </p>
+          <p>View, edit, search, filter and delete saved applications.</p>
         </div>
-
         <div className="help-card">
           <ChartNoAxesCombined size={25} />
           <h3>Analytics</h3>
-          <p>
-            Track application counts, interview invitations and selection rate.
-          </p>
+          <p>Monitor your application counts and selection rate.</p>
         </div>
-
         <div className="help-card">
           <RefreshCw size={25} />
           <h3>Data Not Loading?</h3>
-          <p>
-            Check that your backend server and database connection are running.
-          </p>
+          <p>Check that your backend server and database connection are running.</p>
         </div>
       </div>
 
@@ -806,32 +701,19 @@ function App() {
 
         <details>
           <summary>How do I add a job application?</summary>
-          <p>
-            Click Add Application, enter the company and position details,
-            then save your application.
-          </p>
+          <p>Click Add Application, enter the details and save.</p>
         </details>
-
         <details>
           <summary>Can I update an application?</summary>
-          <p>
-            Yes. Click Edit beside the application you want to update.
-          </p>
+          <p>Yes. Click Edit beside the application you want to update.</p>
         </details>
-
         <details>
           <summary>How can I track my application status?</summary>
-          <p>
-            Use the status filter or visit Analytics to review your progress.
-          </p>
+          <p>Use the status filter or visit Analytics to review your progress.</p>
         </details>
-
         <details>
-          <summary>What should I do if applications are not loading?</summary>
-          <p>
-            Check that your backend server and database connection are running,
-            then try refreshing the application data.
-          </p>
+          <summary>What if applications are not loading?</summary>
+          <p>Check your backend server and database connection, then refresh.</p>
         </details>
       </div>
     </section>
@@ -839,32 +721,27 @@ function App() {
 
   return (
     <div className="app">
-
-      {/* SIDEBAR */}
       <aside className="sidebar">
         <div className="brand">
-          Career<span>Track.</span>
+          <div className="brand-mark">
+            <BriefcaseBusiness size={21} />
+          </div>
+          <span>Career<span className="brand-highlight">Track</span></span>
         </div>
 
         <div className="sidebar-menu">
-          <p className="side-label">WORKSPACE</p>
+          <p className="side-label">MENU</p>
 
           {NAV_ITEMS.map(({ label, icon: Icon }) => (
             <button
               key={label}
               type="button"
-              className={
-                activePage === label ? "nav-active" : "nav-item"
-              }
+              className={activePage === label ? "nav-active" : "nav-item"}
               onClick={() => setActivePage(label)}
             >
-              <Icon size={18} />
-
+              <Icon size={19} />
               <span>{label}</span>
-
-              {activePage === label && (
-                <span className="nav-indicator" />
-              )}
+              {activePage === label && <ChevronRight size={16} className="nav-indicator" />}
             </button>
           ))}
         </div>
@@ -873,32 +750,47 @@ function App() {
           <div className="sidebar-bottom-icon">
             <Sparkles size={22} />
           </div>
-
-          <p>Your career journey starts here.</p>
+          <p>Your next opportunity is waiting.</p>
           <span>Stay focused. Keep growing.</span>
+        </div>
+
+        <div className="sidebar-profile">
+          <div className="profile-avatar">S</div>
+          <div>
+            <strong>My Workspace</strong>
+            <span>CareerTrack account</span>
+          </div>
+          <LogOut size={17} />
         </div>
       </aside>
 
-      {/* MAIN CONTENT */}
       <main className="main">
         <header className="topbar">
           <div>
             <div className="page-eyebrow">
-              CAREERTRACK / {activePage.toUpperCase()}
+              WORKSPACE / {activePage.toUpperCase()}
             </div>
-
-            <h1>{activePage}</h1>
+            <h1>{activePage === "Dashboard" ? "Welcome back!" : activePage}</h1>
             <p>{pageDescriptions[activePage]}</p>
           </div>
 
-          <button
-            type="button"
-            className="add-btn"
-            onClick={openAddForm}
-          >
-            <Plus size={18} />
-            Add Application
-          </button>
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="notification-btn"
+              title="Notifications"
+            >
+              <Bell size={19} />
+            </button>
+
+            <button
+              type="button"
+              className="add-btn"
+              onClick={openAddForm}
+            >
+              <Plus size={18} /> Add Application
+            </button>
+          </div>
         </header>
 
         {activePage === "Dashboard" && renderDashboard()}
@@ -908,44 +800,27 @@ function App() {
         {activePage === "Settings" && renderSettings()}
         {activePage === "Help Desk" && renderHelpDesk()}
 
-        {/* FOOTER */}
         <footer className="dashboard-footer">
           <span>CareerTrack © 2026</span>
-
           <span>
-            Organize your journey. Build your future.
-            <Sparkles size={13} />
+            Made for your next big opportunity <Sparkles size={13} />
           </span>
         </footer>
       </main>
 
-      {/* ADD / EDIT MODAL */}
       {showForm && (
         <div
           className="modal-overlay"
           onMouseDown={(e) => {
-            if (
-              e.target === e.currentTarget &&
-              !isSaving
-            ) {
-              closeForm();
-            }
+            if (e.target === e.currentTarget && !isSaving) closeForm();
           }}
         >
           <form className="modal" onSubmit={handleSubmit}>
             <div className="modal-heading">
               <div>
-                <div className="page-eyebrow">
-                  APPLICATION DETAILS
-                </div>
-
-                <h2>
-                  {editingId
-                    ? "Edit Application"
-                    : "Add New Application"}
-                </h2>
-
-                <p>Keep your job search organized.</p>
+                <div className="page-eyebrow">APPLICATION DETAILS</div>
+                <h2>{editingId ? "Edit Application" : "Add New Application"}</h2>
+                <p>Save the details of your opportunity.</p>
               </div>
 
               <button
@@ -960,105 +835,66 @@ function App() {
             </div>
 
             <div className="form-grid">
-
               <div className="form-group">
                 <label>Company Name *</label>
-
                 <input
                   type="text"
                   placeholder="e.g. Google"
                   required
                   value={form.company}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      company: e.target.value
-                    })
-                  }
+                  onChange={(e) => setForm({ ...form, company: e.target.value })}
                 />
               </div>
 
               <div className="form-group">
                 <label>Job Position *</label>
-
                 <input
                   type="text"
-                  placeholder="e.g. Software Developer"
+                  placeholder="e.g. Business Analyst"
                   required
                   value={form.position}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      position: e.target.value
-                    })
-                  }
+                  onChange={(e) => setForm({ ...form, position: e.target.value })}
                 />
               </div>
 
               <div className="form-group">
                 <label>Location</label>
-
                 <input
                   type="text"
                   placeholder="e.g. Bangalore"
                   value={form.location}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      location: e.target.value
-                    })
-                  }
+                  onChange={(e) => setForm({ ...form, location: e.target.value })}
                 />
               </div>
 
               <div className="form-group">
                 <label>Application Status</label>
-
                 <select
                   value={form.status}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      status: e.target.value
-                    })
-                  }
+                  onChange={(e) => setForm({ ...form, status: e.target.value })}
                 >
                   {STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
+                    <option key={status} value={status}>{status}</option>
                   ))}
                 </select>
               </div>
 
               <div className="form-group full-width">
                 <label>Job Link</label>
-
                 <input
                   type="url"
                   placeholder="https://..."
                   value={form.jobLink}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      jobLink: e.target.value
-                    })
-                  }
+                  onChange={(e) => setForm({ ...form, jobLink: e.target.value })}
                 />
               </div>
 
               <div className="form-group full-width">
                 <label>Notes</label>
-
                 <textarea
-                  placeholder="Add any important notes..."
+                  placeholder="Add important notes about this opportunity..."
                   value={form.notes}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      notes: e.target.value
-                    })
-                  }
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 />
               </div>
             </div>
@@ -1073,25 +909,15 @@ function App() {
                 Cancel
               </button>
 
-              <button
-                type="submit"
-                className="add-btn"
-                disabled={isSaving}
-              >
+              <button type="submit" className="add-btn" disabled={isSaving}>
                 {isSaving ? (
                   <>
-                    <RefreshCw
-                      size={16}
-                      className="spin"
-                    />
-                    Saving...
+                    <RefreshCw size={16} className="spin" /> Saving...
                   </>
                 ) : (
                   <>
                     <Plus size={17} />
-                    {editingId
-                      ? "Update Application"
-                      : "Save Application"}
+                    {editingId ? "Update Application" : "Save Application"}
                   </>
                 )}
               </button>
