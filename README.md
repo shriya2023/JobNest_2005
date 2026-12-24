@@ -1,25 +1,25 @@
 # CareerTrack – Job Application Tracker
 
-CareerTrack is a MERN stack web application designed to help job seekers manage and track their job applications in one place.
+CareerTrack is a MERN stack web application designed to help job seekers manage and track their job applications in one place. It provides a centralized dashboard to organize applications, monitor progress, and gain insights into job search activities.
 
 ## Features
 
-- Add new job applications
-- Edit existing applications
-- Delete applications
+- Add new job applications.
+- Edit existing applications.
+- Delete applications.
 - Track application status:
   - Applied
   - Interview
   - Selected
   - Rejected
-- Search applications by company or position
-- Filter applications by status
-- Dashboard with application statistics
-- Analytics and Company Insights
-- Settings and Help Desk
-- MongoDB database integration
-- Form validation and error handling
-- Loading and error states
+- Search applications by company or position.
+- Filter applications by status.
+- Dashboard with application statistics.
+- Analytics and Company Insights.
+- Settings and Help Desk.
+- MongoDB database integration.
+- Form validation and error handling.
+- Loading and error states.
 
 ## Technologies Used
 
@@ -44,13 +44,17 @@ CareerTrack is a MERN stack web application designed to help job seekers manage 
 
 ## Project Architecture
 
-CareerTrack follows a MERN stack architecture:
+CareerTrack follows the MERN stack architecture:
 
-1. React frontend provides the user interface.
-2. Express.js handles API requests.
+1. React.js provides the frontend user interface.
+2. Express.js handles HTTP requests and API routing.
 3. Node.js runs the backend server.
-4. Mongoose manages communication with MongoDB.
+4. Mongoose manages communication between the backend and MongoDB.
 5. MongoDB stores job application records.
+
+### Application Flow
+
+React Frontend → Express.js API → Node.js Backend → Mongoose → MongoDB Atlas
 
 ## Project Structure
 
@@ -59,12 +63,13 @@ CareerTrack/
 ├── backend/
 │   ├── config/
 │   │   └── db.js
+│   ├── middleware/
+│   │   └── apiErrors.js
 │   ├── models/
 │   │   └── Application.js
 │   ├── routes/
-│   │   └── ApplicationRoutes.js
-│   ├── test/
-│   │   └── applicationRoutes.test.js
+│   │   ├── ApplicationRoutes.js
+│   │   └── ApplicationRoutes.test.js
 │   ├── server.js
 │   └── package.json
 ├── frontend/
@@ -99,17 +104,19 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder with the required MongoDB connection details and environment variables.
+Create a `.env` file inside the backend folder and configure the required MongoDB Atlas connection details and environment variables.
 
-Start the backend:
+Start the backend server:
 
 ```bash
-npx nodemon server.js
+node server.js
 ```
+
+The backend server will start on the configured port.
 
 ### 3. Frontend Setup
 
-Open another terminal:
+Open another terminal from the project root:
 
 ```bash
 cd frontend
@@ -117,32 +124,35 @@ npm install
 npm run dev
 ```
 
-Open the local URL provided by Vite.
+Open the local URL provided by Vite in your browser.
 
-**Note:** Keep both backend and frontend terminals running.
+**Note:** Keep both frontend and backend servers running while using the application.
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/applications` | Get all applications |
-| POST | `/api/applications` | Add an application |
+| POST | `/api/applications` | Add a new application |
 | PUT | `/api/applications/:id` | Update an application |
 | DELETE | `/api/applications/:id` | Delete an application |
 
 ## Validation and Error Handling
 
+The backend implements validation and consistent error handling:
+
 - Validates required company and position fields.
 - Checks application status values.
 - Validates application IDs.
-- Accepts only HTTP/HTTPS job links.
+- Accepts only HTTP and HTTPS job links.
 - Rejects unexpected request fields.
-- Returns structured API error responses.
-- Handles loading, saving and API error states in the frontend.
+- Returns structured JSON error responses.
+- Handles unexpected server and database errors without exposing internal database details.
+- Handles loading, saving, and API error states in the frontend.
 
 ## Testing
 
-Backend tests are implemented using Node.js Test Runner.
+Backend tests are implemented using the Node.js built-in Test Runner.
 
 Run backend tests from the project root:
 
@@ -150,92 +160,109 @@ Run backend tests from the project root:
 npm --prefix backend test
 ```
 
-Run frontend production build:
+Run the frontend production build:
 
 ```bash
 npm --prefix frontend run build
 ```
 
-Run frontend ESLint check:
+Run the frontend ESLint check:
 
 ```bash
 npm --prefix frontend run lint
 ```
 
-**Verified results:**
-- Backend tests: 5 passed, 0 failed.
-- Frontend production build: successful.
-- Frontend ESLint check: successful.
-- Git diff check: successful.
+### Verified Results
 
-## AI-Assisted Development Experience
+- Backend tests: **13 passed, 0 failed.**
+- Frontend production build: Successful.
+- Frontend ESLint check: Successful.
+- MongoDB Atlas connection: Successfully verified.
+- GitHub repository: Latest changes pushed successfully.
 
-Code0 VS Code Extension was used as a development assistance tool during the project.
+## AI-Assisted Development Experience – Code0
 
-Tasks performed with Code0:
+The Code0 VS Code Extension was used during the development of CareerTrack to assist with understanding the project, improving backend implementation, validation, error handling, and testing.
 
-1. Understanding the project structure and code.
-2. Getting assistance with code refactoring.
-3. Getting assistance with backend API development.
-4. Understanding MongoDB integration.
-5. Getting assistance with testing and debugging.
+The following development activities demonstrate how Code0 supported the development process:
 
-AI-generated suggestions were reviewed and tested before incorporating changes into the project.
+### 1. Project Understanding and Development Planning
+
+- **Code0 assistance:** Used as an AI development assistant to understand the project structure and identify areas requiring development and improvement.
+- **Independent verification:** Reviewed the existing frontend, backend, API routes, and database-related code.
+- **Outcome:** Gained a clearer understanding of the application architecture and development workflow.
+
+### 2. Backend API Validation
+
+- **Code0 assistance:** Used Code0 to plan and implement consistent validation for application creation and update operations.
+- **Independent verification:** Tested required fields, application status values, job links, unexpected fields, and invalid application IDs.
+- **Outcome:** Improved API input validation and consistency across backend routes.
+
+### 3. Error Handling Improvements
+
+- **Code0 assistance:** Used Code0 to improve API error handling and provide consistent JSON error responses.
+- **Independent verification:** Checked malformed JSON, missing records, and simulated database failures through backend tests.
+- **Outcome:** Improved error handling while preventing internal database details from being exposed in API responses.
+
+### 4. Backend Testing and Debugging
+
+- **Code0 assistance:** Used Code0 to assist with backend test implementation and validation of API behavior.
+- **Independent verification:** Ran the backend test suite and checked the test results independently.
+- **Outcome:** Successfully passed all 13 backend tests with zero failures.
+
+### Independent Verification
+
+AI-generated suggestions were reviewed and verified before being incorporated into the project. Backend tests, frontend build checks, lint checks, and database connectivity were independently tested to validate the final implementation.
+
+Code0 was used as a development assistance tool, while the final implementation and verification were reviewed by the developer.
 
 ## Screenshots
 
-### Dashboard
+### 1. Dashboard
+
 ![Dashboard](screenshots/Dashboard-image1.png.png)
 
-### Applications
-![Applications](screenshots/Dashboard-image2.png.pn)
+### 2. Applications
 
-### Application Page
-![Application](screenshots/Dashboard-image-application.png.png)
+![Applications](screenshots/Dashboard-image2.png.png)
 
-### Analytics
+### 3. Application Management
+
+![Application Management](screenshots/Dashboard-image-application.png.png)
+
+### 4. Analytics
+
 ![Analytics](screenshots/Dashboard-image-analytics.png.png)
 
-### Company Insights
+### 5. Company Insights
+
 ![Company Insights](screenshots/Dashboard-image-company-insights.png.png)
-
-### 1. CareerTrack Dashboard
-
-![CareerTrack Dashboard](screenshots/dashboard.png)
-
-### 2. Add Application (Create)
-
-![Add Application](screenshots/add-application.png)
-
-### 3. Applications List (Read)
-
-![Applications List](screenshots/applications-list.png)
-
-### 4. Edit Application (Update)
-
-![Edit Application](screenshots/edit-application.png)
-
-### 5. Delete Application (Delete)
-
-![Delete Application](screenshots/delete-application.png)
 
 ## Future Improvements
 
-- User authentication
-- Resume upload
-- Email notifications
-- Application deadlines and reminders
-- Advanced analytics
-
-## Author
-
-Sneha Shaw
-
-B.Tech – Computer Science and Technology
+- User authentication.
+- Resume upload.
+- Email notifications.
+- Application deadlines and reminders.
+- Advanced analytics.
 
 ## Known Limitations
 
 - User authentication is not currently implemented.
 - The application requires an active MongoDB Atlas connection.
-- The application is currently designed for local development.
+- The application is currently configured for local development.
 - Email notifications and resume uploads are not yet implemented.
+
+## Author
+
+**Sneha Shaw**
+
+B.Tech – Computer Science and Technology
+
+GitHub: https://github.com/snehashaw0330-arch
+
+---
+
+**Project:** CareerTrack – Job Application Tracker  
+**Technology:** MERN Stack  
+**AI Development Tool:** Code0 VS Code Extension
