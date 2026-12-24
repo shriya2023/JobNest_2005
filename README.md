@@ -1,4 +1,3 @@
-
 # CareerTrack – Job Application Tracker
 
 CareerTrack is a MERN stack web application designed to help job seekers manage and track their job applications in one place.
@@ -18,8 +17,9 @@ CareerTrack is a MERN stack web application designed to help job seekers manage 
 - Dashboard with application statistics
 - MongoDB database integration
 - Form validation and error handling
+- Loading and error states
 
-## Tech Stack
+## Technologies Used
 
 **Frontend**
 - React.js
@@ -34,6 +34,22 @@ CareerTrack is a MERN stack web application designed to help job seekers manage 
 - MongoDB Atlas
 - Mongoose
 
+**Testing and Development**
+- Node.js Test Runner
+- ESLint
+- Git and GitHub
+- Code0 VS Code Extension (limited assistance)
+
+## Project Architecture
+
+CareerTrack follows a MERN stack architecture:
+
+1. React frontend provides the user interface.
+2. Express.js handles API requests.
+3. Node.js runs the backend server.
+4. Mongoose manages communication with MongoDB.
+5. MongoDB stores job application records.
+
 ## Project Structure
 
 ```text
@@ -44,24 +60,24 @@ CareerTrack/
 │   ├── models/
 │   │   └── Application.js
 │   ├── routes/
-│   │   └── applicationRoutes.js
+│   │   └── ApplicationRoutes.js
+│   ├── test/
+│   │   └── applicationRoutes.test.js
 │   ├── server.js
-│   └── .env
-│
+│   └── package.json
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   └── main.jsx
 │   └── package.json
-│
 ├── .gitignore
 └── README.md
 ```
 
 ## Installation and Setup
 
-### 1. Clone Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/snehashaw0330-arch/CareerTrack.git
@@ -75,17 +91,12 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside backend:
+Create a `.env` file inside the backend folder with your MongoDB connection details and the environment variables required by the backend configuration.
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-```
-
-Start backend:
+Start the backend:
 
 ```bash
-npx nodemon server.js
+npm start
 ```
 
 ### 3. Frontend Setup
@@ -104,22 +115,59 @@ Open the local URL provided by Vite.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/applications | Get all applications |
-| POST | /api/applications | Add application |
-| PUT | /api/applications/:id | Update application |
-| DELETE | /api/applications/:id | Delete application |
+| GET | `/api/applications` | Get all applications |
+| POST | `/api/applications` | Add an application |
+| PUT | `/api/applications/:id` | Update an application |
+| DELETE | `/api/applications/:id` | Delete an application |
+
+## Validation and Error Handling
+
+- Validates required company and position fields.
+- Checks application status values.
+- Validates application IDs.
+- Accepts only HTTP/HTTPS job links.
+- Rejects unexpected request fields.
+- Returns structured API error responses.
+- Handles loading, saving and API error states in the frontend.
 
 ## Testing
 
-The following workflows were tested:
+Backend tests are implemented using Node.js Test Runner.
 
-- Adding job applications
-- Editing application details
-- Deleting applications
-- Searching by company name
-- Filtering by application status
-- Dashboard statistics
-- MongoDB data persistence
+Run backend tests:
+
+```bash
+npm test
+```
+
+Additional verification commands:
+
+```bash
+npm run build
+npm run lint
+```
+
+**Verified results:**
+- Backend tests: 5 passed, 0 failed.
+- Frontend production build: successful.
+- Frontend ESLint check: successful.
+- Git diff check: successful.
+
+## AI-Assisted Development Experience
+
+Code0 VS Code Extension was used for limited development assistance during the project.
+
+AI assistance was treated as a support tool. Generated suggestions were reviewed, and project changes were checked independently through code inspection and testing.
+
+**Note:** Specific Code0 activities and their independently verified outcomes will be documented here after confirming the actual tasks performed with Code0.
+
+## Screenshots
+
+### CareerTrack Dashboard
+
+Add your actual dashboard screenshot here:
+
+`![CareerTrack Dashboard](screenshots/dashboard.png)`
 
 ## Future Improvements
 
@@ -134,11 +182,3 @@ The following workflows were tested:
 Sneha Shaw
 
 B.Tech – Computer Science and Technology
-
-
-
-## Screenshots
-
-### CareerTrack Dashboard
-
-![CareerTrack Dashboard](screenshots/dashboard.png)
