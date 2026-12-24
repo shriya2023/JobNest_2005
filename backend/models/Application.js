@@ -26,7 +26,20 @@ const applicationSchema = new mongoose.Schema({
     },
     jobLink: {
         type: String,
-        trim: true
+        trim: true,
+        validate: {
+            validator: (value) => {
+                if (!value) return true;
+
+                try {
+                    const url = new URL(value);
+                    return ["http:", "https:"].includes(url.protocol) && Boolean(url.hostname);
+                } catch {
+                    return false;
+                }
+            },
+            message: "jobLink must be a valid HTTP or HTTPS URL"
+        }
     },
     notes: {
         type: String,

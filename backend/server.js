@@ -5,6 +5,7 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 const Application = require("./models/Application");
 const applicationRoutes = require("./routes/ApplicationRoutes");
+const { apiErrorHandler, apiNotFound } = require("./middleware/apiErrors");
 
 const app = express();
 
@@ -23,6 +24,9 @@ app.use("/api/applications", applicationRoutes);
 app.get("/", (req, res) => {
     res.send("CareerTrack API is running!");
 });
+
+app.use("/api", apiNotFound);
+app.use(apiErrorHandler);
 
 // Database
 connectDB();

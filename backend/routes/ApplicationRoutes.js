@@ -13,9 +13,21 @@ const allowedFields = new Set([
     "notes"
 ]);
 const allowedStatuses = new Set(["Applied", "Interview", "Selected", "Rejected"]);
+const stringFields = ["location", "jobLink", "notes"];
 
 const sendError = (res, status, code, message) => {
     return res.status(status).json({ error: { code, message } });
+};
+
+const isHttpUrl = (value) => {
+    if (typeof value !== "string" || value.trim() === "") return false;
+
+    try {
+        const url = new URL(value.trim());
+        return ["http:", "https:"].includes(url.protocol) && Boolean(url.hostname);
+    } catch {
+        return false;
+    }
 };
 
 const validateApplication = (body, isCreate) => {
@@ -42,27 +54,70 @@ const validateApplication = (body, isCreate) => {
         }
     }
 
+    for (const field of stringFields) {
+        if (Object.prototype.hasOwnProperty.call(body, field) &&
+            typeof body[field] !== "string") {
+            return `${field} must be a string`;
+        }
+    }
+
     if (Object.prototype.hasOwnProperty.call(body, "status") &&
-        !allowedStatuses.has(body.status)) {
+        (typeof body.status !== "string" || !allowedStatuses.has(body.status))) {
         return "Status must be Applied, Interview, Selected, or Rejected";
     }
 
-    if (Object.prototype.hasOwnProperty.call(body, "jobLink") && body.jobLink !== "") {
-        if (typeof body.jobLink !== "string") {
-            return "jobLink must be an HTTP or HTTPS URL";
-        }
+    if (Object.prototype.hasOwnProperty.call(body, "appliedDate") &&
+        body.appliedDate !== null &&
+        (typeof body.appliedDate !== "string" ||
+            Number.isNaN(Date.parse(body.appliedDate)))) {
+        return "appliedDate must be a valid date";
+    }
 
-        try {
-            const url = new URL(body.jobLink.trim());
-            if (!["http:", "https:"].includes(url.protocol) || !url.hostname) {
-                return "jobLink must be an HTTP or HTTPS URL";
-            }
-        } catch {
-            return "jobLink must be an HTTP or HTTPS URL";
-        }
+    if (Object.prototype.hasOwnProperty.call(body, "jobLink") &&
+        body.jobLink.trim() !== "" &&
+        !isHttpUrl(body.jobLink)) {
+        return "jobLink must be a valid HTTP or HTTPS URL";
     }
 
     return null;
+};
+
+const getValidationError = (error) => {
+    if (error.name === "ValidationError") {
+        const fields = Object.keys(error.errors || {});
+        return {
+            code: "VALIDATION_ERROR",
+            message: "Application data is invalid",
+            ...(fields.length ? { fields } : {})
+        };
+    }
+    if (error.name === "CastError") {
+        return { code: "VALIDATION_ERROR", message: "Application data is invalid" };
+    }
+    return null;
+};
+
+const logError = (operation, error) => {
+    console.error(`Unable to ${operation} application(s):`, error);
+};
+
+const sendInternalError = (res, operation, error) => {
+    logError(operation, error);
+    const messages = {
+        retrieve: "Unable to retrieve applications",
+        create: "Unable to create application",
+        update: "Unable to update application",
+        delete: "Unable to delete application"
+    };
+    return sendError(res, 500, "INTERNAL_SERVER_ERROR", messages[operation]);
+};
+
+const buildApplicationData = (body) => {
+    return Object.fromEntries(
+        [...allowedFields]
+            .filter((field) => Object.prototype.hasOwnProperty.call(body, field))
+            .map((field) => [field, body[field]])
+    );
 };
 
 const isValidId = (id) => /^[a-f\d]{24}$/i.test(id);
@@ -73,7 +128,7 @@ router.get("/", async (req, res) => {
         const applications = await Application.find().sort({ createdAt: -1 });
         res.status(200).json(applications);
     } catch (error) {
-        sendError(res, 500, "INTERNAL_SERVER_ERROR", "Unable to retrieve applications");
+        sendInternalError(res, "retrieve", error);
     }
 });
 
@@ -85,19 +140,15 @@ router.post("/", async (req, res) => {
     }
 
     try {
-        const { company, position, location, status, appliedDate, jobLink, notes } = req.body;
-
-        const application = new Application({
-            company, position, location, status, appliedDate, jobLink, notes
-        });
-
+        const application = new Application(buildApplicationData(req.body));
         const savedApplication = await application.save();
         res.status(201).json(savedApplication);
     } catch (error) {
-        if (error.name === "ValidationError" || error.name === "CastError") {
-            return sendError(res, 400, "VALIDATION_ERROR", "Application data is invalid");
+        const validation = getValidationError(error);
+        if (validation) {
+            return res.status(400).json({ error: validation });
         }
-        sendError(res, 500, "INTERNAL_SERVER_ERROR", "Unable to create application");
+        sendInternalError(res, "create", error);
     }
 });
 
@@ -115,7 +166,7 @@ router.put("/:id", async (req, res) => {
     try {
         const updatedApplication = await Application.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            buildApplicationData(req.body),
             { new: true, runValidators: true }
         );
 
@@ -125,10 +176,11 @@ router.put("/:id", async (req, res) => {
 
         res.status(200).json(updatedApplication);
     } catch (error) {
-        if (error.name === "ValidationError" || error.name === "CastError") {
-            return sendError(res, 400, "VALIDATION_ERROR", "Application data is invalid");
+        const validation = getValidationError(error);
+        if (validation) {
+            return res.status(400).json({ error: validation });
         }
-        sendError(res, 500, "INTERNAL_SERVER_ERROR", "Unable to update application");
+        sendInternalError(res, "update", error);
     }
 });
 
@@ -147,7 +199,7 @@ router.delete("/:id", async (req, res) => {
 
         res.status(200).json({ message: "Application deleted successfully" });
     } catch (error) {
-        sendError(res, 500, "INTERNAL_SERVER_ERROR", "Unable to delete application");
+        sendInternalError(res, "delete", error);
     }
 });
 
