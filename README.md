@@ -153,40 +153,23 @@ npm run lint
 - Frontend ESLint check: successful.
 - Git diff check: successful.
 
-
 ## AI-Assisted Development Experience
 
-Code0 VS Code Extension was used as an AI-assisted development tool during the development of CareerTrack. It helped me understand the project, improve code quality, and work with backend and database concepts.
+Code0 VS Code Extension was used for limited development assistance during the project.
 
-### Code0 Activities
+AI assistance was treated as a support tool. Generated suggestions were reviewed, and project changes were checked independently through code inspection and testing.
 
-1. **Understanding Project Architecture:** Used Code0 to explain the project structure and understand how the React frontend, Express backend, and MongoDB database work together. I independently reviewed the project files to understand the application flow.
-
-2. **Backend API Development:** Used Code0 assistance to understand and work with REST API development and CRUD operations. I reviewed the API routes and checked the implementation through backend tests.
-
-3. **MongoDB Integration:** Used Code0 to understand MongoDB and Mongoose integration, including database connection and application model concepts. I reviewed the database configuration and model files independently.
-
-4. **Code Refactoring:** Used Code0 suggestions to understand code improvements and refactoring. I reviewed the changes to ensure they matched the project's requirements.
-
-5. **Testing and Debugging:** Used Code0 assistance to understand testing and identify possible issues. I independently ran the backend tests, frontend build, and ESLint checks to verify the project.
-
-### Independent Verification
-
-- Backend tests: 5 passed, 0 failed.
-- Frontend production build: successful.
-- Frontend ESLint check: successful.
-- Reviewed API validation and error-handling logic.
-
-Code0 was used as a supporting development tool. I reviewed the suggestions and independently verified the project changes rather than relying entirely on AI-generated output.
+**Note:** Specific Code0 activities and their independently verified outcomes will be documented here after confirming the actual tasks performed with Code0.
 
 ## Screenshots
 
 ### CareerTrack Dashboard
 
-Add your actual dashboard screenshot here:
+![CareerTrack Dashboard](screenshots/dashboard.png)
 
-`![CareerTrack Dashboard](screenshots/dashboard.png)`
+### Add Application Form
 
+![Add Application Form](screenshots/add-application.png)
 ## Future Improvements
 
 - User authentication
