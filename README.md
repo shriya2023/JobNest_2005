@@ -184,6 +184,21 @@ AI-generated suggestions were reviewed and tested before incorporating changes i
 
 ## Screenshots
 
+### Dashboard
+![Dashboard](screenshots/Dashboard-image1.png.png)
+
+### Applications
+![Applications](screenshots/Dashboard-image2.png.pn)
+
+### Application Page
+![Application](screenshots/Dashboard-image-application.png.png)
+
+### Analytics
+![Analytics](screenshots/Dashboard-image-analytics.png.png)
+
+### Company Insights
+![Company Insights](screenshots/Dashboard-image-company-insights.png.png)
+
 ### 1. CareerTrack Dashboard
 
 ![CareerTrack Dashboard](screenshots/dashboard.png)
