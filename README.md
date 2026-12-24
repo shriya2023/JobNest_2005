@@ -15,6 +15,8 @@ CareerTrack is a MERN stack web application designed to help job seekers manage 
 - Search applications by company or position
 - Filter applications by status
 - Dashboard with application statistics
+- Analytics and Company Insights
+- Settings and Help Desk
 - MongoDB database integration
 - Form validation and error handling
 - Loading and error states
@@ -38,7 +40,7 @@ CareerTrack is a MERN stack web application designed to help job seekers manage 
 - Node.js Test Runner
 - ESLint
 - Git and GitHub
-- Code0 VS Code Extension (limited assistance)
+- Code0 VS Code Extension
 
 ## Project Architecture
 
@@ -71,6 +73,12 @@ CareerTrack/
 │   │   ├── App.css
 │   │   └── main.jsx
 │   └── package.json
+├── screenshots/
+│   ├── dashboard.png
+│   ├── add-application.png
+│   ├── applications-list.png
+│   ├── edit-application.png
+│   └── delete-application.png
 ├── .gitignore
 └── README.md
 ```
@@ -91,12 +99,12 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder with your MongoDB connection details and the environment variables required by the backend configuration.
+Create a `.env` file inside the backend folder with the required MongoDB connection details and environment variables.
 
 Start the backend:
 
 ```bash
-npm start
+npx nodemon server.js
 ```
 
 ### 3. Frontend Setup
@@ -110,6 +118,8 @@ npm run dev
 ```
 
 Open the local URL provided by Vite.
+
+**Note:** Keep both backend and frontend terminals running.
 
 ## API Endpoints
 
@@ -134,17 +144,22 @@ Open the local URL provided by Vite.
 
 Backend tests are implemented using Node.js Test Runner.
 
-Run backend tests:
+Run backend tests from the project root:
 
 ```bash
-npm test
+npm --prefix backend test
 ```
 
-Additional verification commands:
+Run frontend production build:
 
 ```bash
-npm run build
-npm run lint
+npm --prefix frontend run build
+```
+
+Run frontend ESLint check:
+
+```bash
+npm --prefix frontend run lint
 ```
 
 **Verified results:**
@@ -155,21 +170,40 @@ npm run lint
 
 ## AI-Assisted Development Experience
 
-Code0 VS Code Extension was used for limited development assistance during the project.
+Code0 VS Code Extension was used as a development assistance tool during the project.
 
-AI assistance was treated as a support tool. Generated suggestions were reviewed, and project changes were checked independently through code inspection and testing.
+Tasks performed with Code0:
 
-**Note:** Specific Code0 activities and their independently verified outcomes will be documented here after confirming the actual tasks performed with Code0.
+1. Understanding the project structure and code.
+2. Getting assistance with code refactoring.
+3. Getting assistance with backend API development.
+4. Understanding MongoDB integration.
+5. Getting assistance with testing and debugging.
+
+AI-generated suggestions were reviewed and tested before incorporating changes into the project.
 
 ## Screenshots
 
-### CareerTrack Dashboard
+### 1. CareerTrack Dashboard
 
 ![CareerTrack Dashboard](screenshots/dashboard.png)
 
-### Add Application Form
+### 2. Add Application (Create)
 
-![Add Application Form](screenshots/add-application.png)
+![Add Application](screenshots/add-application.png)
+
+### 3. Applications List (Read)
+
+![Applications List](screenshots/applications-list.png)
+
+### 4. Edit Application (Update)
+
+![Edit Application](screenshots/edit-application.png)
+
+### 5. Delete Application (Delete)
+
+![Delete Application](screenshots/delete-application.png)
+
 ## Future Improvements
 
 - User authentication
