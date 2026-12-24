@@ -232,3 +232,10 @@ AI-generated suggestions were reviewed and tested before incorporating changes i
 Sneha Shaw
 
 B.Tech – Computer Science and Technology
+
+## Known Limitations
+
+- User authentication is not currently implemented.
+- The application requires an active MongoDB Atlas connection.
+- The application is currently designed for local development.
+- Email notifications and resume uploads are not yet implemented.
