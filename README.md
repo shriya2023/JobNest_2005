@@ -218,27 +218,17 @@ Code0 was used as a development assistance tool, while the final implementation 
 
 ## Screenshots
 
-### 1. Dashboard
+### Dashboard
+![Dashboard](screenshots/Screenshot%20(348).png)
 
-![Dashboard](screenshots/Dashboard-image1.png.png)
+### Applications
+![Applications](screenshots/Screenshot%20(349).png)
 
-### 2. Applications
+### Analytics
+![Analytics](screenshots/Screenshot%20(350).png)
 
-![Applications](screenshots/Dashboard-image2.png.png)
-
-### 3. Application Management
-
-![Application Management](screenshots/Dashboard-image-application.png.png)
-
-### 4. Analytics
-
-![Analytics](screenshots/Dashboard-image-analytics.png.png)
-
-### 5. Company Insights
-
-![Company Insights](screenshots/Dashboard-image-company-insights.png.png)
-
-## Future Improvements
+### Company Insights
+![Company Insights](screenshots/Screenshot%20(351).png)## Future Improvements
 
 - User authentication.
 - Resume upload.
