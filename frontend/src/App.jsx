@@ -21,25 +21,53 @@ function App() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [loading, setLoading] = useState(true);
-
-  const loadApplications = async () => {
-    try {
-      const response = await fetch(API);
-      if (!response.ok) throw new Error("Failed to load applications");
-
-      const data = await response.json();
-      setApplications(data);
-    } catch (error) {
-      console.error(error);
-      alert("Unable to connect to server. Please check backend.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [loadError, setLoadError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    loadApplications();
-  }, []);
+    let ignore = false;
+
+    const fetchApplications = async () => {
+      try {
+        const response = await fetch(API);
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(
+            errorData.error?.message || errorData.message || `Request failed with status ${response.status}`
+          );
+        }
+
+        const data = await response.json();
+        if (!ignore) {
+          setApplications(data);
+          setLoadError("");
+        }
+      } catch (error) {
+        if (!ignore) {
+          setLoadError(
+            error instanceof TypeError
+              ? "Unable to connect to the server. Check your connection and try again."
+              : error.message
+          );
+        }
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+
+    fetchApplications();
+
+    return () => {
+      ignore = true;
+    };
+  }, [refreshKey]);
+
+  const refreshApplications = () => {
+    setLoading(true);
+    setLoadError("");
+    setRefreshKey((key) => key + 1);
+  };
 
   const closeForm = () => {
     setShowForm(false);
@@ -49,7 +77,9 @@ function App() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSaving) return;
 
+    setIsSaving(true);
     try {
       const url = editingId ? `${API}/${editingId}` : API;
       const method = editingId ? "PUT" : "POST";
@@ -64,13 +94,15 @@ function App() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Could not save application");
+        throw new Error(errorData.error?.message || errorData.message || "Could not save application");
       }
 
-      await loadApplications();
+      refreshApplications();
       closeForm();
     } catch (error) {
       alert(error.message);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -100,7 +132,7 @@ function App() {
 
       if (!response.ok) throw new Error("Delete failed");
 
-      await loadApplications();
+      refreshApplications();
     } catch (error) {
       alert(error.message);
     }
@@ -220,10 +252,18 @@ function App() {
             <div className="empty">
               <h3>Loading applications...</h3>
             </div>
-          ) : filtered.length === 0 ? (
+          ) : loadError ? (
+            <div className="empty" role="alert">
+              <h3>Unable to load applications</h3>
+              <p>{loadError}</p>
+              <button className="add-btn" onClick={refreshApplications}>
+                Try Again
+              </button>
+            </div>
+          ) : applications.length === 0 ? (
             <div className="empty">
               <div>📁</div>
-              <h3>No applications found</h3>
+              <h3>No applications yet.</h3>
               <p>Add your first job application to get started.</p>
 
               <button
@@ -232,6 +272,12 @@ function App() {
               >
                 + Add Application
               </button>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="empty">
+              <div>📁</div>
+              <h3>No matching applications found.</h3>
+              <p>Try changing your search or status filter.</p>
             </div>
           ) : (
             <div className="table-wrap">
@@ -372,8 +418,8 @@ function App() {
                 Cancel
               </button>
 
-              <button type="submit" className="add-btn">
-                Save Application
+              <button type="submit" className="add-btn" disabled={isSaving}>
+                {isSaving ? "Saving..." : "Save Application"}
               </button>
             </div>
           </form>
